@@ -1,45 +1,36 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Send or Stop</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Picture Puzzle</title>
 <style>
-body{margin:0;font-family:system-ui,sans-serif;background:#efeae2;color:#111827}
-header{background:#1f2a44;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;font-weight:700}
-main{max-width:560px;margin:auto;padding:20px}
-.msg{background:#fff;border-radius:16px 16px 4px 16px;padding:22px;font-size:1.2rem;line-height:1.5;min-height:90px}
-button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:14px;cursor:pointer;width:100%;margin-top:10px;background:#1f2a44;color:#fff;text-align:left}
-.row{display:flex;gap:10px}.row button{text-align:center}
-.send{background:#15803d}.stop{background:#b91c1c}
-button:focus-visible{outline:3px solid #c87a1a}button:disabled{cursor:default;opacity:.55}button.right{opacity:1;background:#15803d}
-p{line-height:1.5}
+body{margin:0;font-family:system-ui,sans-serif;background:#efeae2;color:#111827;line-height:1.5}
+main{max-width:450px;margin:auto;padding:16px}
+#g{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+#g button{aspect-ratio:1;border:0;padding:0;background-size:300% 300%;cursor:pointer}
+#g button[aria-pressed=true]{outline:4px solid #c87a1a;z-index:1}
+.o{display:block;width:100%;font:inherit;margin-top:8px;padding:12px;border:0;border-radius:10px;background:#1f2a44;color:#fff;cursor:pointer}
 </style>
-<header><span>Send or Stop</span><span id="s" aria-live="polite"></span></header><main id="m"></main>
+<main id="m">Please enable JavaScript.</main>
 <script>
-const G=[["Deployment is Friday. Could you test the login by Thursday 2 PM?",1,"Clear task and deadline."],
-["As I already told you, test it today.",0,"The first words sound like a scolding."],
-["I’ll be 15 minutes late. Ravi will start the meeting.",1,"Early notice with a plan."],
-["Sharing the client’s password here so everyone has it.",0,"Passwords don’t belong in chat."],
-["I missed the deadline, sorry. You’ll have it by 3 PM.",1,"Owns it and gives a time."],
-["Good idea from the new guy, surprisingly!",0,"The praise carries an insult."],
-["No need to reply tonight. Let’s discuss tomorrow.",1,"Respects personal time."],
-["Per my last mail, kindly do the needful.",0,"Vague and sharp."]];
-const Q=[["A junior raises a risk just before release. What do you do?",["Check it before releasing","Discuss it after release","Ask a senior to answer for them"],0],
-["You pasted client data into a public AI tool. What first?",["Delete the chat and stay quiet","Report it to your lead or security team","Wait and see"],1],
-["Which makes a request effective?",["Marking it urgent","A long greeting","A clear task, deadline and room for concerns"],2]];
-let i=0,score=0,q=0,qs=0;
-const m=document.getElementById('m'),s=document.getElementById('s');
-function btn(t,c,f){const b=document.createElement('button');b.textContent=t;b.className=c;b.onclick=f;return b}
-function screen(t){m.innerHTML='';const d=document.createElement('div');d.className='msg';d.textContent=t;m.append(d)}
-function note(t){const p=document.createElement('p');p.setAttribute('role','status');p.textContent=t;m.append(p)}
-function start(){i=score=q=qs=0;s.textContent='';screen('Eight messages are waiting. Send the professional ones and stop the rest. Finish to unlock three questions.');m.append(btn('Start game','',game))}
-function game(){
- if(i==G.length){screen('You judged '+score+' of 8 correctly.');m.append(btn('Answer the questions','',quiz));return}
- const [t,a,w]=G[i];screen(t);s.textContent=(i+1)+' / 8';
- const r=document.createElement('div');r.className='row';
- const pick=v=>{r.querySelectorAll('button').forEach(b=>b.disabled=true);if(v==a)score++;note((v==a?'Correct. ':'Not quite. ')+w);m.append(btn('Next','',()=>{i++;game()}))};
- r.append(btn('Send','send',()=>pick(1)),btn('Stop','stop',()=>pick(0)));m.append(r)}
-function quiz(){
- if(q==Q.length){screen('Done. Game '+score+' of 8, questions '+qs+' of 3.');s.textContent='';m.append(btn('Play again','',start));return}
- const [t,o,a]=Q[q];screen(t);s.textContent='Question '+(q+1)+' / 3';
- const all=o.map((x,n)=>btn(x,'',()=>{all.forEach(b=>b.disabled=true);all[a].classList.add('right');if(n==a)qs++;note(n==a?'Correct.':'Not quite. The right answer is highlighted.');m.append(btn('Next','',()=>{q++;quiz()}))}));
- m.append(...all)}
-start();
+// picture lines, question, options (first is correct)
+const P=[
+[['RESPECT','lets people','SPEAK UP'],'A junior raises a risk in a hurried meeting. What do you do?',['Ask them to show it','Note it for after release','Let a senior answer']],
+[['KNOW WHAT','is yours','TO SHARE'],'Which is safest to type into a public AI tool?',['A general question with no company data','Client code with the name removed','A test password']],
+[['ROUTINES','prevent','FAILURES'],'You have run this checklist many times. What now?',['Run every step again','Skip steps that never fail','Tick it from memory']]];
+const m=document.getElementById('m');let r=0,moves=0;
+const el=(t,x)=>{const e=document.createElement(t);e.textContent=x;return e};
+const btn=(x,f)=>{const b=el('button',x);b.className='o';b.onclick=f;m.append(b);return b};
+function art(l){return 'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#1f2a44"/><stop offset=".5" stop-color="#2f7f8f"/><stop offset="1" stop-color="#c87a1a"/></linearGradient></defs><rect width="600" height="600" fill="url(#g)"/><circle cx="470" cy="120" r="150" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="30"/><path d="M0 420L600 600" stroke="#fff" stroke-opacity=".4" stroke-width="40"/><g fill="#fff" font-family="sans-serif" font-weight="bold" font-size="82" text-anchor="middle">'+l.map((t,i)=>'<text x="300" y="'+(150+i*180)+'">'+t+'</text>').join('')+'</g></svg>')+'")'}
+function puzzle(){
+ const img=art(P[r][0]);let o=[0,1,2,3,4,5,6,7,8],sel=null;
+ do o.sort(()=>Math.random()-.5);while(o.filter((v,i)=>v==i).length>2);
+ const g=el('div','');g.id='g';
+ function draw(){g.replaceChildren();o.forEach((v,i)=>{const b=el('button','');b.style.backgroundImage=img;b.style.backgroundPosition=(v%3*50)+'% '+(Math.floor(v/3)*50)+'%';b.setAttribute('aria-label','Position '+(i+1)+', piece '+(v+1));b.setAttribute('aria-pressed',sel===i);
+  b.onclick=()=>{if(sel===null)sel=i;else{if(sel!=i){[o[sel],o[i]]=[o[i],o[sel]];moves++}sel=null}draw();if(o.every((v,i)=>v==i))solved(g)};g.append(b)})}
+ const hint=el('p','Tap two pieces to swap them. Rebuild the three-line message.');
+ m.replaceChildren(el('h2','Puzzle '+(r+1)+' of 3'),hint,g);draw()}
+function solved(g){g.querySelectorAll('button').forEach(b=>b.disabled=true);btn('Solved. Unlock the question',question)}
+function question(){
+ const [,q,a]=P[r],msg=el('p','');msg.setAttribute('role','status');m.replaceChildren(el('h2',q));
+ [...a].sort(()=>Math.random()-.5).forEach(x=>{const b=btn(x,()=>{if(x!=a[0]){msg.textContent='Not quite. Try again.';b.disabled=true;b.style.opacity=.4;return}
+  msg.textContent='Correct.';m.querySelectorAll('.o').forEach(b=>b.disabled=true);
+  btn(r<2?'Next puzzle':'Finish',()=>{if(++r<3)return puzzle();m.replaceChildren(el('h2','All puzzles solved'),el('p','Total moves: '+moves));btn('Play again',()=>{r=moves=0;puzzle()})})})});m.append(msg)}
+puzzle();
 </script></html>
-
